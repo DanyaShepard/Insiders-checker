@@ -24,8 +24,15 @@ class CrawlerConfig:
 
 
 @dataclass
+class DateRangeConfig:
+    start: str | None
+    end: str | None
+
+
+@dataclass
 class SelectionConfig:
     allowed_sites: List[str]
+    date_range: DateRangeConfig
 
 
 @dataclass
@@ -56,7 +63,14 @@ def load_config(path: Path | None = None) -> AppConfig:
     feeds = [FeedConfig(**item) for item in raw["feeds"]]
     storage = StorageConfig(database_path=Path(raw["storage"]["database_path"]))
     crawler = CrawlerConfig(user_agent=raw["crawler"]["user_agent"])
-    selection = SelectionConfig(allowed_sites=raw.get("selection", {}).get("allowed_sites", []))
+    date_range_raw = raw.get("selection", {}).get("date_range", {})
+    selection = SelectionConfig(
+        allowed_sites=raw.get("selection", {}).get("allowed_sites", []),
+        date_range=DateRangeConfig(
+            start=date_range_raw.get("start"),
+            end=date_range_raw.get("end"),
+        ),
+    )
     analysis = AnalysisConfig(
         rumor_keywords=raw["analysis"]["rumor_keywords"],
         confirm_keywords=raw["analysis"]["confirm_keywords"],

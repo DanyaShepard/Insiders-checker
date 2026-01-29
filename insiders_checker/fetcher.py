@@ -73,6 +73,28 @@ def is_allowed_site(url: str, selection: SelectionConfig) -> bool:
     return any(netloc == site.lower() or netloc.endswith(f".{site.lower()}") for site in selection.allowed_sites)
 
 
+def is_within_date_range(published: Optional[str], selection: SelectionConfig) -> bool:
+    start_raw = selection.date_range.start
+    end_raw = selection.date_range.end
+    if not start_raw and not end_raw:
+        return True
+    if not published:
+        return False
+    try:
+        published_dt = datetime.fromisoformat(published)
+    except ValueError:
+        return False
+    if start_raw:
+        start_dt = datetime.fromisoformat(start_raw)
+        if published_dt < start_dt:
+            return False
+    if end_raw:
+        end_dt = datetime.fromisoformat(end_raw)
+        if published_dt > end_dt:
+            return False
+    return True
+
+
 def ingest_feeds(
     database: Database,
     feeds: list[FeedConfig],
@@ -89,6 +111,8 @@ def ingest_feeds(
             if not is_allowed_site(url, selection):
                 continue
             published = normalize_datetime(entry.get("published") or entry.get("updated"))
+            if not is_within_date_range(published, selection):
+                continue
             summary = entry.get("summary")
             content = fetch_article_text(url, crawler)
             primary_source = guess_primary_source(content or summary or "")
