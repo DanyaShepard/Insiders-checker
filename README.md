@@ -19,6 +19,16 @@ python -m insiders_checker.cli extract
 python -m insiders_checker.cli verify
 ```
 
+## Сборка .exe (Windows)
+
+Для сборки исполняемого файла используйте PyInstaller:
+
+```powershell
+./build_exe.ps1
+```
+
+После этого в папке `dist/` появится файл `insiders-checker.exe`.
+
 ## Что делает программа
 
 - **Сбор новостей:** загружает RSS-ленты, сохраняет ссылки, заголовки, краткие описания и текст статьи в SQLite.
