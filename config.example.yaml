@@ -1,0 +1,36 @@
+feeds:
+  - name: Example News
+    url: https://example.com/rss
+storage:
+  database_path: insiders_checker.db
+crawler:
+  user_agent: "InsidersChecker/1.0 (+https://example.com)"
+selection:
+  allowed_sites:
+    - example.com
+    - news.example.org
+  date_range:
+    start: "2024-01-01"
+    end: "2024-12-31"
+analysis:
+  rumor_keywords:
+    - rumor
+    - insider
+    - leak
+    - слух
+    - инсайд
+    - утечка
+  confirm_keywords:
+    - confirmed
+    - official
+    - подтверждено
+    - подтверждает
+    - подтвердили
+  deny_keywords:
+    - denied
+    - false
+    - опроверг
+    - опровергли
+    - опровержение
+  min_word_length: 4
+  max_subject_words: 6
